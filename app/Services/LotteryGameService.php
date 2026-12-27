@@ -79,8 +79,7 @@ class LotteryGameService
                 ];
             }
 
-            // Cria ou atualiza o jogo
-            $lotteryGame = $this->createOrUpdateLotteryGame($data);
+            $lotteryGame = $this->findOrCreateLotteryGame($data);
 
             // Usa transação para operações relacionadas
             $prizes = DB::transaction(function () use ($lotteryGame, $data) {
@@ -216,16 +215,13 @@ class LotteryGameService
     }
 
     /**
-     * Cria ou atualiza um jogo de loteria
+     * Busca o jogo de loteria, criando se necessário, sem alterar o nome de exibição já cadastrado
      */
-    private function createOrUpdateLotteryGame(array $data): LotteryGame
+    private function findOrCreateLotteryGame(array $data): LotteryGame
     {
-        $name = ucfirst($data['loteria']);
-        $slug = Str::slug($data['loteria']);
-
-        return LotteryGame::updateOrCreate(
-            ['slug' => $slug],
-            ['name' => $name]
+        return LotteryGame::firstOrCreate(
+            ['slug' => Str::slug($data['loteria'])],
+            ['name' => ucfirst($data['loteria'])]
         );
     }
 

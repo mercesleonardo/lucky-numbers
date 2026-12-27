@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\LotteryGame;
 use App\Services\LotteryGameGeneratorService;
 use Illuminate\Http\{JsonResponse, Request};
 use Illuminate\Support\Facades\{Cache, Validator};
@@ -91,11 +92,12 @@ class GameGeneratorController extends Controller
     public function info(): JsonResponse
     {
         $games = [];
+        $names = LotteryGame::pluck('name', 'slug');
 
         foreach ($this->gameGeneratorService->getSupportedGames() as $game) {
             $config       = $this->gameGeneratorService->getGameConfig($game);
             $games[$game] = [
-                'name'          => ucfirst($game),
+                'name'          => $names[$game] ?? ucfirst($game),
                 'pick_count'    => $config['pick_count'],
                 'number_range'  => "{$config['min_number']}-{$config['max_number']}",
                 'total_numbers' => $config['total_numbers'],

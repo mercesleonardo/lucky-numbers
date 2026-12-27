@@ -23,7 +23,7 @@ class LotteryGameFactory extends Factory
     public function definition(): array
     {
         $games = [
-            'megasena'  => 'Megasena',
+            'megasena'  => 'Mega-Sena',
             'lotofacil' => 'Lotofácil',
             'quina'     => 'Quina',
         ];
