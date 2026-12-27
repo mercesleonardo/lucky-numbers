@@ -53,7 +53,6 @@ As APIs possuem rate limiting configurado:
 ### Concursos
 - `GET /api/contests/latest` - Últimos concursos de todos os jogos
 - `GET /api/contests/latest/{gameSlug}` - Último concurso de um jogo específico
-- `GET /api/contests/exists/{gameSlug}/{drawNumber}` - Verificar se concurso existe
 - `POST /api/contests/check-numbers/{gameSlug}` - Verificar números contra histórico
 
 ### Geração de Jogos

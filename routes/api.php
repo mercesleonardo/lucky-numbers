@@ -12,7 +12,6 @@ Route::get('/user', function (Request $request) {
 Route::prefix('contests')->middleware('throttle:60,1')->group(function () {
     Route::get('/latest', [ContestController::class, 'latestAll']);
     Route::get('/latest/{gameSlug}', [ContestController::class, 'latest']);
-    Route::get('/exists/{gameSlug}/{drawNumber}', [ContestController::class, 'exists']);
     Route::post('/check-numbers/{gameSlug}', [ContestController::class, 'checkNumbers'])
         ->middleware('throttle:30,1'); // Limite mais restritivo para verificação de números
 });
