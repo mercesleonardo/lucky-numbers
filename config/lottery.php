@@ -16,9 +16,10 @@ return [
         | Horários de Importação
         |--------------------------------------------------------------------------
         */
-        'daily_import_time'    => env('LOTTERY_DAILY_IMPORT_TIME', '08:00'),
-        'weekly_gap_fill_time' => env('LOTTERY_WEEKLY_GAP_FILL_TIME', '02:00'),
-        'midday_popular_time'  => env('LOTTERY_MIDDAY_POPULAR_TIME', '12:00'),
+        'daily_import_time'        => env('LOTTERY_DAILY_IMPORT_TIME', '08:00'),
+        'weekly_gap_fill_time'     => env('LOTTERY_WEEKLY_GAP_FILL_TIME', '02:00'),
+        'midday_popular_time'      => env('LOTTERY_MIDDAY_POPULAR_TIME', '12:00'),
+        'popularity_analysis_time' => env('LOTTERY_POPULARITY_ANALYSIS_TIME', '03:00'),
 
         /*
         |--------------------------------------------------------------------------

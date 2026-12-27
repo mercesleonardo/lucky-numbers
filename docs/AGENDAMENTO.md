@@ -38,6 +38,7 @@ Todas as configurações podem ser personalizadas via arquivo `.env`:
 LOTTERY_DAILY_IMPORT_TIME=08:00          # Importação diária dos últimos resultados
 LOTTERY_WEEKLY_GAP_FILL_TIME=02:00       # Preenchimento semanal de lacunas
 LOTTERY_MIDDAY_POPULAR_TIME=12:00        # Importação meio-dia jogos populares
+LOTTERY_POPULARITY_ANALYSIS_TIME=03:00   # Análise semanal da popularidade das dezenas
 ```
 
 ### **Configurações de Gap Fill**
@@ -49,6 +50,7 @@ LOTTERY_GAP_FILL_MAX_CONTESTS=10         # Máximo de concursos por gap fill
 ### **Notificações**
 ```env
 LOTTERY_EMAIL_ON_FAILURE=true            # Enviar email em caso de falha
+LOTTERY_EMAIL_ON_SUCCESS=false           # Enviar email também quando a importação der certo
 LOTTERY_ADMIN_EMAIL=admin@exemplo.com    # Email do administrador
 ```
 
@@ -83,6 +85,11 @@ LOTTERY_CACHE_TTL=3600                   # TTL do cache (segundos)
 - **Comando**: `lottery:import --all --force`
 - **Frequência**: Diariamente
 - **Função**: Importação geral completa de todos os jogos com processamento paralelo automático
+
+### **5. Popularidade das Dezenas (Segunda 03:00)**
+- **Comando**: `lottery:analyze-popularity`
+- **Frequência**: Semanalmente (segundas)
+- **Função**: Recalcula as dezenas mais apostadas, usadas na geração de jogos
 
 ## 🚀 Comandos Manuais
 
