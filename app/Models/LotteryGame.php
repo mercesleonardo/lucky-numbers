@@ -33,4 +33,9 @@ class LotteryGame extends Model
     {
         return $this->hasMany(Contest::class);
     }
+
+    public function numberPopularities(): HasMany
+    {
+        return $this->hasMany(NumberPopularity::class);
+    }
 }

@@ -106,8 +106,10 @@ class GameGeneratorController extends Controller
             'supported_games' => $games,
             'daily_limit'     => 100,
             'rules'           => [
-                'smart_generation' => 'Evita números premiados recentemente',
-                'max_overlap'      => '40% máximo de sobreposição com números recentes',
+                'smart_generation' => 'Prefere dezenas pouco apostadas: não muda a chance de acerto, mas tende a dividir o prêmio com menos ganhadores',
+                'diversity'        => 'Os jogos do mesmo pedido são escolhidos para repetir poucas combinações de dezenas',
+                'uniqueness'       => 'Não repete jogos no mesmo pedido nem combinações já sorteadas',
+                'disclaimer'       => 'Todo jogo tem a mesma chance de ser sorteado; nenhuma estratégia garante prêmio',
                 'session_limit'    => '100 jogos por IP/sessão por dia',
             ],
         ]);

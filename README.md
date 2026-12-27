@@ -27,7 +27,8 @@ Este projeto oferece uma **plataforma completa** para:
 - **Validação e correção** automática de dados
 
 ### 🧠 **Geração Inteligente de Jogos**
-- **Algoritmos smart** que evitam números premiados recentemente
+- **Dezenas pouco apostadas**, para dividir o prêmio com menos ganhadores
+- **Jogos únicos e diversificados** em cada pedido, sem repetir combinações já sorteadas
 - **Limite de 20 jogos** por usuário/IP por dia
 - **Validação automática** por tipo de jogo
 - **Controle de sessão** sem necessidade de login
@@ -108,13 +109,14 @@ GET /api/games/session-stats
 
 ## ⚙️ Agendamento Automático
 
-O sistema possui **4 importações automáticas** configuradas:
+O sistema possui **4 importações automáticas** e **1 análise semanal** configuradas:
 
 ```bash
 # 08:00 - Importação diária dos últimos resultados
 # 12:00 - Jogos populares (megasena, lotofacil, quina)  
 # 22:00 - Importação geral completa (NOVO!)
 # 02:00 (domingos) - Preenchimento de lacunas
+# 03:00 (segundas) - Popularidade das dezenas
 
 # Para ativar o scheduler:
 crontab -e
@@ -124,10 +126,21 @@ crontab -e
 ## 🧠 Sistema de Geração Inteligente
 
 ### **Algoritmos Implementados**
-- **Análise histórica**: Verifica últimos 10 concursos
-- **Evita sobreposição**: Máximo 40% de números premiados recentes
+- **Popularidade das dezenas**: estimada pelos prêmios pagos; quando saem dezenas populares, há mais ganhadores e cada um recebe menos
+- **Diversificação**: entre os candidatos menos populares, escolhe o que menos repete combinações do lote
+- **Unicidade**: não repete jogos no mesmo pedido nem combinações já sorteadas
 - **Validação automática**: Por tipo de jogo e regras específicas
 - **Controle de sessão**: 20 jogos por IP/dia sem necessidade de login
+
+> Todo jogo tem a mesma chance de ser sorteado. A geração busca um prêmio maior em caso de acerto, não mais acertos.
+
+```bash
+# Recalcular a popularidade das dezenas (também roda toda segunda às 03:00)
+php artisan lottery:analyze-popularity
+
+# Comparar as estratégias com o acaso em concursos passados
+php artisan lottery:backtest megasena --draws=1000 --games=10
+```
 
 ### **Como Usar no Frontend**
 
@@ -187,7 +200,10 @@ php artisan migrate
 # 5. Importe dados iniciais
 php artisan lottery:import --all --force
 
-# 6. Configure scheduler (opcional)
+# 6. Calcule a popularidade das dezenas
+php artisan lottery:analyze-popularity
+
+# 7. Configure scheduler (opcional)
 crontab -e
 # Adicionar: * * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
 ```
