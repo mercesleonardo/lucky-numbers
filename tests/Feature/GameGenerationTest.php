@@ -103,3 +103,10 @@ it('does not promise better odds in the info endpoint', function () {
         ->assertJsonMissingPath('rules.max_overlap')
         ->assertJsonStructure(['rules' => ['smart_generation', 'diversity', 'uniqueness', 'disclaimer', 'session_limit']]);
 });
+
+it('shows the display name of each game in the info endpoint', function () {
+    $this->getJson('/api/games/info')
+        ->assertJsonPath('supported_games.megasena.name', 'Mega-Sena')
+        ->assertJsonPath('supported_games.lotofacil.name', 'Lotofácil')
+        ->assertJsonPath('supported_games.quina.name', 'Quina');
+});

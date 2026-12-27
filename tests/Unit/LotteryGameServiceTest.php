@@ -4,8 +4,13 @@ use App\Models\{Contest, LotteryGame, Prize};
 use App\Services\LotteryGameService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
-uses(RefreshDatabase::class);
+uses(TestCase::class, RefreshDatabase::class);
+
+beforeEach(function () {
+    Http::preventStrayRequests();
+});
 
 it('can get available games', function () {
     $service = app(LotteryGameService::class);
@@ -27,11 +32,9 @@ it('returns error for invalid game name', function () {
 });
 
 it('can import a specific contest successfully', function () {
-    $service = app(LotteryGameService::class);
-
-    // Mock da resposta da API
+    // Mock da resposta da API: precisa vir antes do service, que cria o cliente HTTP no construtor
     Http::fake([
-        'https://loteriascaixa-api.herokuapp.com/api/megasena/1' => Http::response([
+        '*/megasena/1' => Http::response([
             'loteria'    => 'megasena',
             'concurso'   => 1,
             'data'       => '11/03/1996',
@@ -47,26 +50,23 @@ it('can import a specific contest successfully', function () {
         ]),
     ]);
 
-    // Primeiro cria o jogo no banco
-    LotteryGame::create(['name' => 'Megasena', 'slug' => 'megasena']);
-
-    $result = $service->importContest('megasena', 1);
+    $result = app(LotteryGameService::class)->importContest('megasena', 1);
 
     expect($result)->toBeArray()
         ->and($result['success'])->toBeTrue()
-        ->and($result['lottery_game'])->toBe('Megasena')
+        ->and($result['lottery_game'])->toBe('Mega-Sena')
         ->and($result['contest_number'])->toBe(1);
 
-    // Verifica se o concurso foi criado no banco
+    // Verifica se o concurso foi criado no banco com os dados da API
     expect(Contest::count())->toBe(1);
     expect(Prize::count())->toBe(1);
+    expect(Contest::first()->numbers)->toBe(['04', '05', '30', '33', '41', '52']);
+    expect(LotteryGame::where('slug', 'megasena')->value('name'))->toBe('Mega-Sena');
 });
 
-it('creates lottery game with correct attributes', function () {
-    $service = app(LotteryGameService::class);
-
+it('links the contest to the existing lottery game', function () {
     Http::fake([
-        'https://loteriascaixa-api.herokuapp.com/api/quina/1' => Http::response([
+        '*/quina/1' => Http::response([
             'loteria'    => 'quina',
             'concurso'   => 1,
             'data'       => '13/03/1994',
@@ -81,24 +81,21 @@ it('creates lottery game with correct attributes', function () {
         ]),
     ]);
 
-    $result = $service->importContest('quina', 1);
+    $result = app(LotteryGameService::class)->importContest('quina', 1);
 
     expect($result['success'])->toBeTrue();
 
-    $lotteryGame = LotteryGame::first();
+    $lotteryGame = LotteryGame::where('slug', 'quina')->first();
 
-    expect($lotteryGame->name)->toBe('Quina')
-        ->and($lotteryGame->slug)->toBe('quina');
+    // Os jogos são cadastrados pela migration, então a importação não deve criar outro
+    expect(LotteryGame::count())->toBe(3)
+        ->and($lotteryGame->name)->toBe('Quina')
+        ->and($lotteryGame->contests()->pluck('draw_number')->all())->toBe([1]);
 });
 
-it('updates existing contest data', function () {
-    $service = app(LotteryGameService::class);
-
-    // Primeiro cria um jogo no banco
-    $lotteryGame = LotteryGame::create(['name' => 'Megasena', 'slug' => 'megasena']);
-
+it('does not duplicate a contest imported twice', function () {
     Http::fake([
-        'https://loteriascaixa-api.herokuapp.com/api/megasena/1' => Http::response([
+        '*/megasena/1' => Http::response([
             'loteria'    => 'megasena',
             'concurso'   => 1,
             'data'       => '11/03/1996',
@@ -107,6 +104,8 @@ it('updates existing contest data', function () {
             'premiacoes' => [],
         ]),
     ]);
+
+    $service = app(LotteryGameService::class);
 
     // Primeira importação
     $service->importContest('megasena', 1);
